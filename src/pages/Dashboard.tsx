@@ -1,16 +1,17 @@
+import { catalogue, SubjectGrid } from './SubjectGrid'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n'
 import { useData } from '../data/store'
 import { dayKey, lastDays, streakOf, useStudy } from '../features/study'
 import { dueCount, isCardKind, nextEntry, subjectStats } from '../lib/stats'
-import { itemPath, subjectPath } from '../lib/paths'
+import { itemPath } from '../lib/paths'
 import { readString } from '../lib/storage'
 import { useMeta } from '../lib/meta'
-import { Bar, Cover, Empty } from '../components/Parts'
+import { Bar, Empty } from '../components/Parts'
 import { Icon, ICONS } from '../lib/icons'
 
 export default function Dashboard() {
-  const { t, count } = useI18n()
+  const { t } = useI18n()
   const { data } = useData()
   const study = useStudy()
   useMeta(t('dash.title'))
@@ -108,26 +109,7 @@ export default function Dashboard() {
         {data.subjects.length === 0 ? (
           <Empty title={t('dash.empty')} />
         ) : (
-          <div className="lx-grid">
-            {data.subjects.map((s, i) => {
-              const st = subjectStats(s, study.cards)
-              const qa = s.items[0]?.kind === 'qa'
-              return (
-                <Link key={s.id} className="lx-card course" to={subjectPath(s.id)}>
-                  <Cover subject={s} index={i} label={t(qa ? 'kind.qa' : 'kind.lesson')} />
-                  <h2>{s.title}</h2>
-                  <div className="lx-meta">
-                    <span>
-                      <Icon d={ICONS.courses} />
-                      {count(qa ? 'plural.questions' : 'plural.topics', st.total)}
-                    </span>
-                    <b>{st.pct}%</b>
-                  </div>
-                  <Bar pct={st.pct} label={t('subj.progress', { done: st.known, total: st.total })} />
-                </Link>
-              )
-            })}
-          </div>
+          <SubjectGrid subjects={catalogue(data.subjects).courses} />
         )}
       </section>
     </div>

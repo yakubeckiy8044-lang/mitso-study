@@ -1,3 +1,4 @@
+import { catalogue } from './SubjectGrid'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n'
@@ -150,7 +151,7 @@ export default function Landing() {
               <h2>{t('land.subjects.title')}</h2>
             </header>
             <div className="rows">
-              {(data?.subjects ?? []).map((s) => (
+              {catalogue(data?.subjects ?? []).courses.map((s) => (
                 <Link className="row-item" key={s.id} to={subjectPath(s.id)}>
                   <b>{s.title}</b>
                   <span>
