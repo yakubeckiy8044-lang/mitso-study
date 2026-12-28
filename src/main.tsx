@@ -1,6 +1,6 @@
-import { StrictMode, lazy, Suspense } from 'react'
+import { StrictMode, lazy, Suspense, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import '@fontsource-variable/onest'
 import '@fontsource-variable/jetbrains-mono'
 import './styles/base.css'
@@ -25,13 +25,45 @@ const Feedback = lazy(() => import('./pages/Feedback'))
 
 const lazyPage = (el: React.ReactNode) => <Suspense fallback={null}>{el}</Suspense>
 
+// GitHub Pages uses relative assets and hash routes under the repository prefix.
+const cleanUrls = import.meta.env.PROD && import.meta.env.BASE_URL === '/'
+const Router = cleanUrls ? BrowserRouter : HashRouter
+if (cleanUrls && /^#\/learn(?:[/?]|$)/.test(location.hash)) {
+  const legacy = new URL(location.hash.slice(1), location.origin)
+  history.replaceState(null, '', legacy.pathname + legacy.search)
+}
+
+function PageMetadata() {
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    const url = new URL(pathname.replace(/\/?$/, '/'), location.origin)
+    const indexable = ['/', '/learn/'].includes(url.pathname) || url.pathname.startsWith('/learn/s/')
+    const robots = document.querySelector('meta[name="robots"]') ?? document.createElement('meta')
+    if (indexable) {
+      robots.remove()
+    } else {
+      robots.setAttribute('name', 'robots')
+      robots.setAttribute('content', 'noindex')
+      document.head.append(robots)
+    }
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.createElement('link')
+    if (canonical.href !== url.href) {
+      document.querySelector('script[type="application/ld+json"]')?.remove()
+      canonical.rel = 'canonical'
+      canonical.href = url.href
+      document.head.append(canonical)
+    }
+  }, [pathname])
+  return null
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
       <DataProvider>
         <SvgDefs />
-        {/* HashRouter: сайт работает на любом адресе (GitHub Pages, свой домен) без настройки сервера */}
-        <HashRouter>
+        <Router>
+          {cleanUrls && <PageMetadata />}
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="learn" element={<LearnShell />}>
@@ -50,7 +82,7 @@ createRoot(document.getElementById('root')!).render(
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </HashRouter>
+        </Router>
       </DataProvider>
     </I18nProvider>
   </StrictMode>,
