@@ -1,3 +1,4 @@
+import { homeTitle, homeIntro, subjectCopy, topicCopy } from './src/pages/searchCopy'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseSubjects, toPlain } from './src/data/parse'
@@ -22,7 +23,7 @@ export function generatePages(out: string) {
     const url = origin + path + '/'
     if (urls.has(url) || !/^[a-zA-Z0-9/_-]*$/.test(path)) throw new Error('Invalid page path ' + path)
     urls.add(url)
-    const heading = path ? title + ' — MITSO Study' : title
+    const heading = title + ' — MITSO Study'
     const summary = description.replace(/\s+/g, ' ').trim().slice(0, 180)
     const schema = {
       '@context': 'https://schema.org', '@type': type, name: title, url,
@@ -46,25 +47,26 @@ export function generatePages(out: string) {
     writeFileSync(join(dir, 'index.html'), html)
   }
 
-  const subjectList = list(courses.map((s) => link(subjectPath(s.id), s.title)))
-  const intro = 'Подготовка к экзаменам и зачётам МИТСО. Вопросы с ответами, конспекты, карточки и практические задания для студентов.'
-  page('', 'MITSO Study — подготовка к сессии в МИТСО', intro, `<p>${intro}</p>${link('/learn', 'Все предметы')}${subjectList}`, 'WebSite')
+  const subjectList = list(courses.map((s) => link(subjectPath(s.id), s.title) + ' — ' + escapeHtml(subjectCopy(s).description)))
+  const intro = homeIntro
+  page('', homeTitle, intro, `<p>${intro}</p>${link('/learn', 'Все предметы')}${subjectList}`, 'WebSite')
   page('/learn', 'Предметы МИТСО', 'Каталог учебных материалов МИТСО по предметам. Выберите дисциплину для подготовки к сессии.', subjectList, 'CollectionPage')
   if (sections.length) {
-    page(subjectPath(math.id), math.title, math.description!, list(sections.map((s) => link(subjectPath(s.id), s.title))), 'CollectionPage')
+    page(subjectPath(math.id), subjectCopy(math).title, subjectCopy(math).description, list(sections.map((s) => link(subjectPath(s.id), s.title))), 'CollectionPage')
   }
   for (const subject of subjects) {
     const path = subjectPath(subject.id)
     const topics = subject.items.map((item) => link(itemPath(subject.id, item.id), item.title))
-    const description = subject.description || subject.title
-    page(path, subject.title, description, `<p>${escapeHtml(description)}</p>${list(topics)}`, 'CollectionPage')
+    const { title, description } = subjectCopy(subject)
+    page(path, title, description, `<p>${escapeHtml(description)}</p>${list(topics)}`, 'CollectionPage')
     for (const item of subject.items) {
       const plain = item.search || toPlain(item.body || '') || item.title
       const content = item.kind === 'pages'
         ? item.pages!.map((src, i) => `<img loading="lazy" src="${escapeHtml(src)}" alt="${escapeHtml(item.title)}, стр. ${i + 1}">`).join('')
         : renderMarkdown(item.body!)
       const body = `${link(path, subject.title)}<article class="prose">${content}</article>`
-      page(itemPath(subject.id, item.id), item.title, item.title + '. ' + plain, body, 'LearningResource')
+      const meta = topicCopy(subject, item, plain)
+      page(itemPath(subject.id, item.id), meta.title, meta.description, body, 'LearningResource')
     }
   }
   const entries = Array.from(urls, (url) => `  <url><loc>${url}</loc></url>`).join('\n')
