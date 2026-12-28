@@ -1,3 +1,4 @@
+import { topicCopy } from './searchCopy'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useI18n } from '../i18n'
@@ -25,7 +26,8 @@ export default function ItemPage() {
 
   const entry = data?.byItemId.get(iid ?? '')
   const valid = !!entry && entry.subject.id === sid
-  useMeta(valid ? entry.item.title : undefined, valid ? entry.plain.slice(0, 160) : undefined)
+  const meta = valid ? topicCopy(entry.subject, entry.item, entry.plain) : undefined
+  useMeta(meta?.title, meta?.description)
 
   // запоминаем последний открытый предмет — для «Продолжить» на главной учебной среды
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { subjectCopy } from './searchCopy'
 import { catalogue, SubjectGrid } from './SubjectGrid'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -29,7 +30,8 @@ function SubjectView({ sid }: { sid: string }) {
   const isMath = sid === math.id && mathSections.length > 0
   const subject = isMath ? math : data?.bySubjectId.get(sid)
   const isSection = subject && mathSections.includes(subject)
-  useMeta(subject?.title, subject?.description)
+  const copy = subject && subjectCopy(subject)
+  useMeta(copy?.title, copy?.description)
   const tokens = useMemo(() => tokenize(q), [q])
 
   const index = useMemo(() => {
@@ -81,7 +83,8 @@ function SubjectView({ sid }: { sid: string }) {
       ]} />
       <span className="lx-eyebrow">{t('subj.eyebrow')}</span>
       <h1 className="lx-h1 sm">{subject.title}</h1>
-      {subject.description && <p className="lx-sub lead">{subject.description}</p>}
+      {copy && <p className="lx-sub lead">{copy.description}</p>}
+      {subject.id === 'political-science' && <p className="lx-note">{subject.description}</p>}
 
       <div className="lx-card summary">
         <div>

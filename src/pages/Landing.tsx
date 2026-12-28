@@ -1,3 +1,4 @@
+import { homeTitle, homeIntro, subjectCopy } from './searchCopy'
 import { catalogue } from './SubjectGrid'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -30,10 +31,11 @@ function scrollTo(id: string) {
 }
 
 export default function Landing() {
-  const { t, rich, count } = useI18n()
+  const { t, rich, count, lang } = useI18n()
   const { data } = useData()
   const [open, setOpen] = useState(false)
-  useMeta(undefined, t('land.sub'))
+  const intro = lang === 'ru' ? homeIntro : t('land.sub')
+  useMeta(lang === 'ru' ? homeTitle : 'Exam preparation for MITSO students', intro)
 
   // Живой пример: настоящий вопрос из базы (одинаковый на протяжении визита)
   const sample = useMemo(() => {
@@ -82,7 +84,7 @@ export default function Landing() {
               <div className="hero-text">
                 <span className="eyebrow rise" style={{ ['--i' as string]: 0 }}>{t('land.eyebrow')}</span>
                 <h1 className="rise" style={{ ['--i' as string]: 1 }}>{rich('land.title')}</h1>
-                <p className="hero-sub rise" style={{ ['--i' as string]: 2 }}>{t('land.sub')}</p>
+                <p className="hero-sub rise" style={{ ['--i' as string]: 2 }}>{intro}</p>
                 <div className="row rise" style={{ ['--i' as string]: 3 }}>
                   <Link className="btn p" to="/learn">
                     {t('land.cta')} <Arrow />
@@ -156,7 +158,7 @@ export default function Landing() {
                   <b>{s.title}</b>
                   <span>
                     {count(s.items[0]?.kind === 'qa' ? 'plural.questions' : 'plural.topics', s.items.length)}
-                    {s.description ? `. ${s.description}` : ''}
+                    {'. ' + subjectCopy(s).description}
                   </span>
                 </Link>
               ))}
