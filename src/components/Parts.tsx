@@ -33,7 +33,9 @@ export function Cover({ subject, index, label }: { subject: Subject; index: numb
     <div className={`lx-cover ${COVER_CLASS[index % COVER_CLASS.length]}`}>
       <span className="lx-cover-grid" aria-hidden="true" />
       <SubjectIcon name={subject.icon} className="lx-cover-icon" />
-      <span className="lx-badge">{label}</span>
+      {subject.id === 'belarus-history-updated'
+        ? <span className="lx-badge ibg-update">Новые вопросы</span>
+        : <span className="lx-badge">{label}</span>}
     </div>
   )
 }
