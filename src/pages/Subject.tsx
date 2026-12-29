@@ -84,6 +84,12 @@ function SubjectView({ sid }: { sid: string }) {
       <span className="lx-eyebrow">{t('subj.eyebrow')}</span>
       <h1 className="lx-h1 sm">{subject.title}</h1>
       {copy && <p className="lx-sub lead">{copy.description}</p>}
+      {subject.id === 'belarus-history' && (
+        <Link className="btn p" to={subjectPath('belarus-history-updated')}>К новым вопросам Д. Н. Пинчука</Link>
+      )}
+      {subject.id === 'belarus-history-updated' && (
+        <p className="lx-note">На семинарах могут вызвать любого. Подготовьте устный ответ по каждой теме. Работа на занятиях влияет на оценку за экзамен. Доклады и конспекты не требуются.</p>
+      )}
       {subject.id === 'political-science' && <p className="lx-note">{subject.description}</p>}
 
       <div className="lx-card summary">
